@@ -15,7 +15,7 @@ node serve.ts
 # then open http://localhost:8080
 ```
 
-Build the submission bundle (copies `app/` + `screenshots/` to `out/` and writes `out/dossier.json`):
+Build the submission bundle — `main.ts` first re-validates every deal from its raw prices (discount %, savings, verdict, deal score), checks the static site makes no network request and the screenshots are within the size cap, then copies `app/` + `screenshots/` to `out/` and writes `out/dossier.json`:
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
