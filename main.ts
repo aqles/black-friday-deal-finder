@@ -69,10 +69,10 @@ function savingsOf(price: number, was: number): number {
 }
 
 // The deal signal, three levels only, applied the same way to every deal:
-// REAL DEAL = 40%+ off, or (30%+ off AND $100+ saved). GOOD DEAL = 25%+ off.
+// REAL DEAL = 50%+ off, or (45%+ off AND $100+ saved). GOOD DEAL = 25%+ off.
 // OK = under 25% off, kept only for sought-after products.
 function verdictOf(pct: number, savings: number): string {
-  if (pct >= 40 || (pct >= 30 && savings >= 100)) return 'REAL DEAL';
+  if (pct >= 50 || (pct >= 45 && savings >= 100)) return 'REAL DEAL';
   if (pct >= 25) return 'GOOD DEAL';
   return 'OK';
 }

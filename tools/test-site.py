@@ -65,24 +65,24 @@ def main():
         check("T2 search AirPods: only matching deals", len(titles) == 1 and "AirPods" in titles[0],
               f"cards={len(titles)} titles={titles} line={line!r}")
 
-        # --- T3: filter Tech + 40%+ (now 2 cards: S90H 48.1% and LG C6 50.0%) ---
+        # --- T3: filter Tech + 40%+ (v3: 3 cards — S90H 48.1%, LG C6 50.0%, HP OmniBook 5 43.8%) ---
         page.goto(BASE + "#/?cat=Tech&min=40&sort=discount")
         page.wait_for_function("window.__shotReady === true", timeout=15000)
         titles = card_titles(page)
         badges = card_badges(page)
         tags = card_tags(page)
         check("T3 filter Tech+40%: only Tech deals at 40%+ off",
-              len(titles) == 2 and all(t == "Tech" for t in tags) and all(b >= 40 for b in badges),
+              len(titles) == 3 and all(t == "Tech" for t in tags) and all(b >= 40 for b in badges),
               f"cards={len(titles)} titles={titles} badges={badges} tags={tags}")
 
-        # --- T3b: filter Home (the screenshot-02 state: 8 deals) ---
+        # --- T3b: filter Home (the screenshot-02 state: v3 has 9 deals, incl. KitchenAid KSM55) ---
         page.goto(BASE + "#/?cat=Home&sort=discount")
         page.wait_for_function("window.__shotReady === true", timeout=15000)
         titles = card_titles(page)
         tags = card_tags(page)
         line = page.locator(".result-line").inner_text()
-        check("T3b filter Home: 8 Home deals (screenshot 02 state)",
-              len(titles) == 8 and all(t == "Home" for t in tags),
+        check("T3b filter Home: 9 Home deals (screenshot 02 state)",
+              len(titles) == 9 and all(t == "Home" for t in tags),
               f"cards={len(titles)} line={line!r}")
 
         # --- T3c: search "Dyson" (the screenshot-03 state: 5 deals) ---

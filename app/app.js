@@ -42,7 +42,20 @@ function renderStats() {
     `<span class="stat">up to <b>${s.maxOff}% off</b></span>` +
     `<span class="stat"><b>$${s.totalSavings.toLocaleString("en-US")}</b> total savings</span>` +
     `<span class="stat"><b>${s.realCount}</b> REAL DEALs</span>` +
-    `<span class="stat">checked <b>27 Nov 2026</b></span>`;
+    `<span class="stat">checked <b>${checkedRange()}</b></span>`;
+}
+
+// The check window, derived from the deals' own `checked` dates —
+// "27–28 Nov 2026" when checks span both days, one date otherwise.
+function checkedRange() {
+  const days = [...new Set(deals.map((d) => (d.checked || "").slice(0, 10)))].sort();
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const parse = (iso) => { const [y, m, day] = iso.split("-").map(Number); return { y, m, day }; };
+  const a = parse(days[0]);
+  const b = parse(days[days.length - 1]);
+  if (days.length === 1) return `${a.day} ${months[a.m - 1]} ${a.y}`;
+  if (a.y === b.y && a.m === b.m) return `${a.day}–${b.day} ${months[a.m - 1]} ${a.y}`;
+  return `${a.day} ${months[a.m - 1]} ${a.y} – ${b.day} ${months[b.m - 1]} ${b.y}`;
 }
 
 function controlsHtml(state) {
@@ -151,7 +164,7 @@ function render() {
     document.title = `${found ? found.title : "Not found"} | Black Friday Deal Finder 2026`;
     app.innerHTML = found ? dealDetail(found) : missing();
   } else {
-    document.title = "Black Friday Deal Finder 2026 — Real deals, checked 27 Nov 2026";
+    document.title = "Black Friday Deal Finder 2026 — Real deals, checked 27–28 Nov 2026";
     renderList(readState());
   }
   window.scrollTo(0, 0);

@@ -16,7 +16,7 @@ export function savings(d) {
 }
 
 // Deal signal, three levels only, applied the same way to every deal:
-// REAL DEAL = 40%+ off, or (30%+ off AND $100+ saved). GOOD DEAL = 25-39% off.
+// REAL DEAL = 50%+ off, or (45%+ off AND $100+ saved). GOOD DEAL = 25-49% off.
 // OK = under 25% off (kept only for sought-after products).
 export function verdict(d) {
   if (typeof d.verdict === "string") {
@@ -24,7 +24,7 @@ export function verdict(d) {
     return { level, label: d.verdict };
   }
   const pct = percentOff(d);
-  if (pct >= 40 || (pct >= 30 && savings(d) >= 100)) return { level: "real", label: "REAL DEAL" };
+  if (pct >= 50 || (pct >= 45 && savings(d) >= 100)) return { level: "real", label: "REAL DEAL" };
   if (pct >= 25) return { level: "good", label: "GOOD DEAL" };
   return { level: "ok", label: "OK" };
 }
@@ -63,7 +63,7 @@ export function applyFilters(deals, state) {
 }
 
 // Top picks = the highest deal scores, not just the biggest percentages:
-// a $1,300 saving on a TV can be worth more than 61% off a $39 doorbell.
+// a $1,300 saving on a TV can be worth more than 60% off a $39.99 doorbell.
 export function topPicks(deals, n = 5) {
   return [...deals].sort((a, b) => dealScore(b) - dealScore(a) || percentOff(b) - percentOff(a)).slice(0, n);
 }

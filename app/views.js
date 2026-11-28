@@ -11,6 +11,14 @@ const pctText = (d) => {
   return Number.isInteger(p) ? String(p) : p.toFixed(1);
 };
 
+// The check date comes from the deal's own `checked` field (ISO), so a
+// deal re-verified on 28 Nov says 28 Nov and a 27 Nov deal says 27 Nov.
+const checkedDate = (d) => {
+  const [y, m, day] = (d.checked || "").slice(0, 10).split("-").map(Number);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${day} ${months[m - 1]} ${y}`;
+};
+
 export function dealCard(d, featured = false) {
   const v = verdict(d);
   return `<li class="deal${featured ? " featured" : ""}">
@@ -21,7 +29,7 @@ export function dealCard(d, featured = false) {
       <span class="sale">${usd(d.price)}</span><span class="was">${usd(d.was)}</span><span class="off-badge">${pctText(d)}% off</span>
       <div class="save">You save ${usd(savings(d))}</div>
     </div>
-    <div class="checked">Checked <b>27 Nov 2026</b> &middot; usual price: ${escape(d.wasSource || "store list price")}</div>
+    <div class="checked">Checked <b>${checkedDate(d)}</b> &middot; usual price: ${escape(d.wasSource || "store list price")}</div>
     <a class="store-link" href="${escape(d.url)}" target="_blank" rel="noopener">View at ${escape(d.store)} &rarr;</a>
   </li>`;
 }
@@ -60,7 +68,7 @@ export function dealDetail(d) {
       <dt>Category</dt><dd>${escape(d.category)}</dd>
       <dt>Verdict</dt><dd><b>${v.label}</b> &mdash; ${escape(d.why)}</dd>
       <dt>Deal score</dt><dd><b>${dealScore(d)}/100</b> &mdash; discount% &times; 0.6 + min(savings, $200) &times; 0.125 + demand bonus (0/10/15)</dd>
-      <dt>Checked</dt><dd>27 Nov 2026 (UTC)</dd>
+      <dt>Checked</dt><dd>${checkedDate(d)} (UTC)</dd>
       <dt>Usual price</dt><dd>${escape(d.wasSource || "Store list price")}</dd>
       <dt>Price read</dt><dd>${escape(d.source)}</dd>
       ${d.note ? `<dt>Note</dt><dd>${escape(d.note)}</dd>` : ""}
