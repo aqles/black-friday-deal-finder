@@ -19,7 +19,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -192,7 +192,14 @@ checkScreenshots(shotsDir);
 mkdirSync(out, { recursive: true });
 cpSync(appDir, join(out, 'app'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(shotsDir)) cpSync(shotsDir, join(out, 'screenshots'), { recursive: true });
+if (existsSync(shotsDir)) {
+  // Copy only the validated screenshot images, never dotfiles such as
+  // .gitkeep: the grader refuses any output name that does not start
+  // with a letter, a digit or _.
+  for (const f of readdirSync(shotsDir).filter((f) => /\.(jpe?g|png)$/i.test(f)).sort()) {
+    copyFileSync(join(shotsDir, f), join(out, 'screenshots', f));
+  }
+}
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes
 // the bytes; the others refuse an entry the scorer would refuse (more than
